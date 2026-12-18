@@ -1,0 +1,10 @@
+# GNN stack (Stage 3 onwards).
+# Tested ONLY with torch 2.15.0 + torch_geometric 2.8.1, CPU build, Linux, Python 3.12.
+# NOT yet verified on Windows, on a GPU, or on Google Colab.
+#
+# Local (Windows/Linux):  pip install -r requirements-gnn.txt
+#   (for an NVIDIA GPU, first install torch using the selector on https://pytorch.org)
+# Google Colab: torch is PRE-INSTALLED with a matching CUDA build. Do NOT reinstall it; only run
+#     pip install torch_geometric==2.8.1
+torch
+torch_geometric==2.8.1

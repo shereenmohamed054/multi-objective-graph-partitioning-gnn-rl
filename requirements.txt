@@ -1,0 +1,13 @@
+# Core dependencies for Stages 1-2 (no PyTorch needed). Versions below are the ones the
+# test-suite was actually run with (Python 3.12.3, Linux sandbox).
+# Torch / PyTorch Geometric are listed separately in requirements-gnn.txt (see notes there).
+numpy==2.5.4
+scipy==1.18.1
+networkx==3.7
+gymnasium==1.4.0
+PyYAML==6.0.3
+pandas==3.0.6
+matplotlib==3.11.2
+tensorboard==2.22.0
+tqdm==4.70.1
+pytest==9.2.0

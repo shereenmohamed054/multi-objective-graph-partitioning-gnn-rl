@@ -1,0 +1,7 @@
+# Extra packages for Google Colab ONLY. Colab already ships numpy, scipy, pandas, networkx, matplotlib,
+# PyYAML, tqdm, tensorboard and a CUDA build of torch: do NOT reinstall those (a different numpy or torch
+# can break the session). requirements.txt is for local installs; its pins were not checked against Colab.
+# Colab's own package versions are saved in every meta.json, and the notebook runs the test suite first.
+gymnasium==1.4.0
+torch_geometric==2.8.1
+pytest==9.2.0

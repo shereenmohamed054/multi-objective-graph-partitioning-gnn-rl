@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+.vscode/
+*.egg-info/
+# Large / regenerable outputs (small result CSV/JSON files and final figures ARE committed)
+runs/
+tensorboard/
+data/raw/
+*.log
+.DS_Store
+# training state (large) and smoke-test outputs
+resume.pt
+*.tmp
+_smoke/
