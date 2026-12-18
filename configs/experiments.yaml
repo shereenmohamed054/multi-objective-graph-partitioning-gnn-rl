@@ -1,0 +1,31 @@
+# Settings of the Stage 4 experiments. Training/environment settings stay in default.yaml, so that
+# checkpoints you have already trained remain valid. Changing THIS file never invalidates a checkpoint.
+
+seeds: [0, 1, 2, 3, 4]        # training seeds (learned) / run seeds (stochastic baselines)
+
+main:
+  k: [2, 4]
+  baselines: [random, greedy, kl, spectral]
+  learned: [gnn_ppo, mlp_ppo, sl_sage]
+
+# Each variant: learned method + optional run tag + config overrides. Evaluated on the in-distribution test set.
+ablations:
+  k: [2, 4]
+  variants:
+    full:       {method: gnn_ppo}                       # proposed; same checkpoints as the main comparison
+    mlp:        {method: mlp_ppo}                       # no graph encoder
+    nocontext:  {method: gnn_ppo, tag: nocontext, set: ["env.partition_context=false"]}
+    nomask:     {method: gnn_ppo, tag: nomask, set: ["rl.use_action_mask=false", "env.violation_penalty=1.0"]}
+    gat:        {method: gat_ppo}                       # encoder type
+
+reward_sweep:
+  k: [2]
+  method: gnn_ppo
+  w_cut: 1.0
+  w_bal: [0.0, 0.5, 1.0, 2.0, 4.0]   # 1.0 is the default and reuses the main checkpoints
+
+# Levels (sizes, families, noise, perturbation fractions) come from default.yaml section `eval`.
+robustness:
+  k: [2, 4]
+  baselines: [random, greedy, kl, spectral]
+  learned: [gnn_ppo, mlp_ppo, sl_sage]

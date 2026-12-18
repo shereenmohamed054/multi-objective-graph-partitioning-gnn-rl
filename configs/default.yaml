@@ -1,0 +1,67 @@
+# Default configuration. Experiment configs only need to list what they change.
+# Override on the command line with dotted keys, e.g.:  env.k=4  seed=3
+
+seed: 0                       # master seed; per-run seeds are derived from it in the scripts
+
+env:
+  k: 2                        # number of partitions (experiments use k=2 and k=4)
+  epsilon: 0.10               # balance slack: capacity = ceil((1+epsilon) * W / k)
+  w_cut: 1.0                  # weight of the (normalised) edge-cut term in the reward
+  w_bal: 1.0                  # weight of the imbalance term in the reward
+  violation_penalty: 0.0      # >0 only for the "no action masking" ablation
+  terminal_bonus: 0.0         # optional bonus when an episode ends with zero violations
+  node_order: bfs             # bfs | degree | index  (fixed order in which nodes are assigned)
+  partition_context: true     # false = ablation: hide assignment one-hot and global features
+  feature_noise_std: 0.0      # >0 only in the noisy-feature robustness test
+  include_pagerank: true      # node feature 4 (optional)
+
+rl:
+  gamma: 1.0                  # episodes are finite and per-step rewards telescope to the final
+                              # objective, so gamma=1 makes the return equal the reported objective.
+  use_action_mask: true       # false = "no action masking" ablation (set env.violation_penalty > 0 too)
+  total_steps: 300000         # env steps per run (rounded UP to whole rollouts); same for ALL methods
+  n_envs: 8                   # parallel envs (one batched forward pass per step)
+  n_steps: 256                # steps per env per rollout -> 2048 transitions per update
+  epochs: 4
+  minibatch_size: 256
+  lr: 3.0e-4
+  anneal_lr: true             # linear decay to 0
+  gae_lambda: 0.95
+  clip_eps: 0.2
+  vf_coef: 0.5
+  ent_coef: 0.01
+  max_grad_norm: 0.5
+
+model:
+  hidden: 64                  # GNN embedding size
+  layers: 3                   # message-passing layers
+  head_hidden: [64]           # actor / critic heads of the GNN
+  gat_heads: 4
+  mlp_hidden: [128, 128]      # MLP baseline (chosen so parameter counts are of similar size)
+
+supervised:
+  teacher_restarts: 3         # Kernighan-Lin restarts per training graph (best cut is the label)
+
+train:
+  eval_every: 10              # updates between validation runs (also selects best.pt)
+  checkpoint_every: 5         # updates between resume checkpoints
+  val_sizes: [50, 100]        # validation graphs: train families x these sizes, split = val
+  val_graphs_per_set: 5
+
+graphs:
+  train_families: [er, ba, sbm]   # in-distribution families (used for train / val / in-dist test)
+  train_size_range: [50, 100]     # nodes per training / validation graph
+  weight_mode: unit               # unit | random (random = integer node/edge weights in 1..3)
+  er:  {avg_degree_range: [4.0, 8.0]}
+  ba:  {m_choices: [2, 3]}
+  sbm: {n_blocks_choices: [2, 3, 4], d_in_range: [5.0, 8.0], d_out_range: [0.8, 2.0]}
+  rgg: {avg_degree: 6.0}          # unseen family (test only)
+  ws:  {k_nearest: 6, rewire_p: 0.1}   # unseen family (test only)
+
+# Evaluation sets (used by the Stage 4 experiment scripts; seeds come from generators.graph_seed)
+eval:
+  graphs_per_set: 20              # <= 100
+  larger_sizes: [200, 500]        # unseen sizes
+  unseen_families: [rgg, ws]      # unseen families (size drawn from train_size_range)
+  noise_std: [0.1, 0.3]           # feature-noise levels
+  perturb_fractions: [0.05, 0.10] # fraction of edges removed AND added
