@@ -1,0 +1,152 @@
+{
+  "method": "mlp_ppo",
+  "arch": "mlp",
+  "algo": "ppo",
+  "seed": 2,
+  "k": 4,
+  "updates": 147,
+  "env_steps": 301056,
+  "parameters_total": 38021,
+  "parameters_inference": 19204,
+  "device": "cpu",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "packages": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "networkx": "3.7",
+      "gymnasium": "1.4.0",
+      "pyyaml": "6.0.3",
+      "pandas": "3.0.6",
+      "matplotlib": "3.11.2",
+      "torch": "2.15.0",
+      "torch_geometric": "2.8.1",
+      "tensorboard": "2.22.0"
+    },
+    "cuda_available": false,
+    "gpu": null
+  },
+  "config": {
+    "seed": 2,
+    "env": {
+      "k": 4,
+      "epsilon": 0.1,
+      "w_cut": 1.0,
+      "w_bal": 1.0,
+      "violation_penalty": 0.0,
+      "terminal_bonus": 0.0,
+      "node_order": "bfs",
+      "partition_context": true,
+      "feature_noise_std": 0.0,
+      "include_pagerank": true
+    },
+    "rl": {
+      "gamma": 1.0,
+      "use_action_mask": true,
+      "total_steps": 300000,
+      "n_envs": 8,
+      "n_steps": 256,
+      "epochs": 4,
+      "minibatch_size": 256,
+      "lr": 0.0003,
+      "anneal_lr": true,
+      "gae_lambda": 0.95,
+      "clip_eps": 0.2,
+      "vf_coef": 0.5,
+      "ent_coef": 0.01,
+      "max_grad_norm": 0.5
+    },
+    "model": {
+      "hidden": 64,
+      "layers": 3,
+      "head_hidden": [
+        64
+      ],
+      "gat_heads": 4,
+      "mlp_hidden": [
+        128,
+        128
+      ]
+    },
+    "supervised": {
+      "teacher_restarts": 3
+    },
+    "train": {
+      "eval_every": 10,
+      "checkpoint_every": 5,
+      "val_sizes": [
+        50,
+        100
+      ],
+      "val_graphs_per_set": 5
+    },
+    "graphs": {
+      "train_families": [
+        "er",
+        "ba",
+        "sbm"
+      ],
+      "train_size_range": [
+        50,
+        100
+      ],
+      "weight_mode": "unit",
+      "er": {
+        "avg_degree_range": [
+          4.0,
+          8.0
+        ]
+      },
+      "ba": {
+        "m_choices": [
+          2,
+          3
+        ]
+      },
+      "sbm": {
+        "n_blocks_choices": [
+          2,
+          3,
+          4
+        ],
+        "d_in_range": [
+          5.0,
+          8.0
+        ],
+        "d_out_range": [
+          0.8,
+          2.0
+        ]
+      },
+      "rgg": {
+        "avg_degree": 6.0
+      },
+      "ws": {
+        "k_nearest": 6,
+        "rewire_p": 0.1
+      }
+    },
+    "eval": {
+      "graphs_per_set": 20,
+      "larger_sizes": [
+        200,
+        500
+      ],
+      "unseen_families": [
+        "rgg",
+        "ws"
+      ],
+      "noise_std": [
+        0.1,
+        0.3
+      ],
+      "perturb_fractions": [
+        0.05,
+        0.1
+      ]
+    }
+  }
+}
