@@ -274,16 +274,36 @@ Training scripts support resuming interrupted experiments using the `--resume` a
 
 ## Results
 
-The project evaluates the proposed GNN-PPO approach against classical and learning-based baselines using cut ratio, imbalance, and inference time.
+All numbers below are test-set results on synthetic graphs (mean ± sd over 5 training seeds, 301,056 environment steps per learned model, lower is better). They are copied from the experiment report; the raw records are in `results/experiments/` and the generated tables in `results/tables/`. Figures are in `figures/`.
 
-Generated experiment tables and visualizations are saved in:
+### Main comparison (120 in-distribution test graphs, 50-100 nodes)
 
-- `results/tables/`
-- `figures/`
+| Method | Cut ratio (k=2) | Imbalance (k=2) | Cut ratio (k=4) | Imbalance (k=4) | ms/graph (k=2) |
+|---|---|---|---|---|---|
+| GNN-PPO | 0.261 ± 0.014 | 0.048 ± 0.003 | 0.655 ± 0.011 | 0.120 ± 0.000 | 83.5 |
+| MLP-PPO | 0.292 ± 0.016 | 0.055 ± 0.012 | 0.570 ± 0.017 | 0.113 ± 0.007 | 19.8 |
+| SL-SAGE | 0.223 ± 0.003 | 0.057 ± 0.002 | 0.397 ± 0.002 | 0.105 ± 0.002 | 82.4 |
+| Kernighan-Lin | 0.212 ± 0.001 | 0.000 | 0.385 ± 0.001 | 0.020 | 1.9 |
+| Spectral | 0.254 | 0.000 | 0.453 | 0.020 | 0.6 |
+| Greedy | 0.373 | 0.110 | 0.531 | 0.120 | 1.6 |
+| Random | 0.508 ± 0.003 | 0.000 | 0.761 ± 0.002 | 0.020 | 1.2 |
 
-The presentation in the `presentation/` folder provides an overview of the methodology, experimental pipeline, comparisons, and findings.
+### Findings
 
-*Add the final numerical results and conclusions here after generating and verifying the experiment tables.*
+- **k = 2:** GNN-PPO cuts about 30% fewer edges than greedy and 11% fewer than MLP-PPO (both significant after Holm correction). It is statistically indistinguishable from spectral bisection in cut ratio (+0.007, 95% CI [-0.002, +0.016]) but has worse balance. It is clearly behind Kernighan-Lin (0.212) and the supervised SL-SAGE (0.223).
+- **k = 4:** the RL agent did **not** learn a competitive policy. Its cut ratio (0.655) is worse than greedy, MLP-PPO, spectral, SL-SAGE and KL, and only 14% below random. Its imbalance sits at the capacity limit. The report does not establish why; single-seed diagnostic runs (Appendix B of the report) are not part of these tables.
+- **Representation was not the bottleneck, optimisation was:** SL-SAGE uses the identical GraphSAGE network trained by imitating KL and reaches much better cuts (0.223 / 0.397). This is an upper bound on the architecture, not a like-for-like comparison of learning algorithms, because SL-SAGE gets a strong teacher signal.
+- **Ablations (k = 2):** removing the partition context collapses the agent to greedy-equivalent results (cut 0.373); replacing GraphSAGE with an MLP worsens the cut by 0.031; removing the action mask leaves quality unchanged but introduces 0.07 ± 0.03 violations.
+- **Reward weights (k = 2, w_cut = 1):** imbalance falls as w_bal grows (0.110, 0.082, 0.048, 0.037, 0.029 for w_bal = 0, 0.5, 1, 2, 4) while cut ratio is U-shaped (0.373, 0.301, 0.261, 0.298, 0.348). w_bal = 1, 2, 4 are non-dominated. Every variant is dominated by KL. Not run for k = 4.
+- **Generalisation (k = 2):** cut ratio is flat from 50-100 nodes (0.261) to 200 (0.261) and 500 nodes (0.257), and the advantage over MLP-PPO holds at every size. The k = 2 ordering is the same on Watts-Strogatz graphs; on random geometric graphs (20 graphs) GNN-PPO is not significantly different from greedy, MLP-PPO or spectral. At k = 4 the deficit persists everywhere.
+- **Robustness:** feature noise (0.1, 0.3) changes GNN-PPO's cut by at most 0.001; topology perturbation (5%, 10%) leaves the ranking unchanged. The small k = 4 gap of GNN-PPO does not indicate real robustness, since its absolute cut stays far above KL's.
+- **Cost:** about 40x slower than KL at inference (roughly 83-89 ms per 50-100 node graph, 800 ms at 500 nodes) and 50-66 minutes of CPU training per model, 9-14x MLP-PPO. Timings depend on machine load.
+
+### Conclusion
+
+GraphSAGE + masked PPO is a standard combination and is not claimed as novel. In this setting, graph structure helps an RL agent at k = 2 (GNN-PPO beats MLP-PPO), but the agent never overtakes Kernighan-Lin or the imitation-trained twin, fails at k = 4, and is much slower. The results come from synthetic, unit-weight graphs only and say nothing about real networks. METIS is not included, so KL and spectral are strong but not state-of-the-art baselines. See the report for statistical caveats (test graphs are shared across seeds, so graph-level p-values overstate precision).
+
+The presentation in the `presentation/` folder gives an overview of the methodology and experiments.
 
 ## Limitations
 
@@ -329,4 +349,3 @@ This project was developed as part of the GNN + RL undergraduate project assignm
 Open-source libraries were used for graph processing, neural network implementation, reinforcement learning environment support, numerical computation, and visualization.
 
 AI assistance was used during development and documentation. The author is responsible for reviewing the implementation, running the experiments, and verifying the final results.
-
